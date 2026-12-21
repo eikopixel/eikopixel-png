@@ -137,9 +137,7 @@ impl Document {
     /// The palette entries of a `PLTE` chunk, as RGB triples.
     pub fn palette(&self) -> Option<Vec<[u8; 3]>> {
         let chunk = self.chunks.iter().find(|c| &c.kind == b"PLTE")?;
-        Some(
-            chunk.data.as_chunks::<3>().0.to_vec(),
-        )
+        Some(chunk.data.as_chunks::<3>().0.to_vec())
     }
 
     /// The raw input bytes. Round-trips are byte-identical by construction.

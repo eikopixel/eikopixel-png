@@ -1,6 +1,6 @@
-# png-rs
+# eikopixel-png-rs
 
-`png-rs` is the Rust native core for the PNG chunk model — the Rust
+`eikopixel-png-rs` is the Rust native core for the PNG chunk model — the Rust
 backing of the png_conform gem in the eikogram program. It parses the
 PNG signature and every chunk into typed views, keeps the raw bytes so a
 parsed stream round-trips byte-for-byte, and rejects malformed structure
