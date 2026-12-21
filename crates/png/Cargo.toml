@@ -1,5 +1,5 @@
 [package]
-name = "claricle-png"
+name = "eikopixel-png"
 description = "PNG chunk model: parse the chunks of a PNG stream, view the standard chunk types typed, and round-trip the bytes"
 version.workspace = true
 edition.workspace = true
