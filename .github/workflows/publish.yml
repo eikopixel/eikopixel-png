@@ -9,7 +9,7 @@ name: publish.yml
 #
 # Before this works, a crate owner must add a Trusted Publisher on
 # crates.io for `eikopixel-png`:
-#   repository: eikopixel/eikopixel-png-rs
+#   repository: eikopixel/eikopixel-png
 #   workflow:   publish.yml
 #   environment: (leave empty)
 #
@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           version=$(cargo metadata --no-deps --format-version 1 \
             | python3 -c 'import json, sys; print(json.load(sys.stdin)["packages"][0]["version"])')
-          if curl -fsS -A "eikopixel/eikopixel-png-rs publish workflow" \
+          if curl -fsS -A "eikopixel/eikopixel-png publish workflow" \
             "https://crates.io/api/v1/crates/eikopixel-png/$version" >/dev/null 2>&1; then
             echo "eikopixel-png $version is already on crates.io — nothing to publish"
           else
