@@ -1,0 +1,43 @@
+= PNG chunk parser fuzzing
+
+The standalone `fuzz` crate is excluded from the library workspace. It needs
+nightly Rust and cargo-fuzz; normal workspace tests use stable Rust.
+
+The `parse` target is byte-level fuzzing of the whole stream: it calls
+`Document::parse` inside `catch_unwind`, accepts typed `PngError` outcomes, and
+fails on panics so libFuzzer saves the input as an artifact. Every accepted
+stream is checked against the chunk-model invariants: contiguous chunk spans
+covering the input after the signature, CRC flags matching a fresh `crc32`
+computation, typed views bounded by the input size, and a byte-identical
+reserialization from the parsed chunk fields.
+
+The `structured` target mutates chunk streams, not bytes. Its custom mutator
+splits each input into framed chunks, swaps chunk types for the standard
+critical and ancillary types or arbitrary four-letter types, declares lengths
+that disagree with the payload octets that follow, leaves stored CRCs valid or
+bit-flipped, splices and reorders whole chunks, inserts fresh IHDR/IDAT/PLTE/
+IEND/ancillary chunks at any position, mutates payload octets inside valid
+framing, and keeps a tail of unframed octets. The same invariants are checked
+on a successful parse.
+
+From the repository root:
+
+[source,sh]
+----
+rustup toolchain install nightly
+cargo install cargo-fuzz --locked
+mkdir -p fuzz/corpus/parse fuzz/corpus/structured
+cp -R fuzz/seeds/. fuzz/corpus/parse/
+cp -R fuzz/seeds/. fuzz/corpus/structured/
+cargo +nightly fuzz run parse -- -max_total_time=60 -rss_limit_mb=1024 -max_len=65536 -timeout=10
+cargo +nightly fuzz run structured -- -max_total_time=60 -rss_limit_mb=1024 -max_len=65536 -timeout=10
+----
+
+`fuzz/seeds/minimal.png` is a valid 1x1 PNG used to seed both targets.
+Cargo-fuzz enables ASan by default; the run limits input size to 64 KiB,
+resident memory to 1 GiB, and each input to 10 seconds. The workflow runs both
+targets as a matrix: 60 seconds each on pull requests and 300 seconds each in
+the nightly run.
+
+Replay a saved failure with `cargo +nightly fuzz run <target> <artifact-path>`.
+Add any discovered crash input as a fixed regression before fixing the parser.

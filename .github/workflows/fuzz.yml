@@ -1,0 +1,47 @@
+name: PNG chunk parser fuzzing
+
+on:
+  schedule:
+    - cron: '43 3 * * *'
+  pull_request:
+    paths:
+      - 'crates/**'
+      - 'fuzz/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/fuzz.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # parse: byte-level mutation of the whole stream.
+        # structured: chunk-aware mutation inside PNG chunk framing.
+        target: [parse, structured]
+    env:
+      # 60 seconds per target on pull requests, 300 seconds nightly.
+      FUZZ_SECONDS: ${{ github.event_name == 'schedule' && 300 || 60 }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@nightly
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+      - name: Seed the corpus from committed PNG fixtures
+        run: |
+          mkdir -p fuzz/corpus/${{ matrix.target }}
+          cp -R fuzz/seeds/. fuzz/corpus/${{ matrix.target }}/
+      - name: Fuzz ${{ matrix.target }} under ASan
+        run: cargo fuzz run ${{ matrix.target }} -- -max_total_time=${{ env.FUZZ_SECONDS }} -rss_limit_mb=1024 -max_len=65536 -timeout=10
+      - name: Preserve crash artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}-fuzz-artifacts
+          path: fuzz/artifacts/${{ matrix.target }}/
+          if-no-files-found: ignore
