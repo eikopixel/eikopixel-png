@@ -2,4 +2,3 @@ target/
 fuzz/target/
 fuzz/artifacts/
 fuzz/corpus/
-Cargo.lock

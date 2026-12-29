@@ -2,11 +2,11 @@
 
 //! Byte-level fuzzing of the PNG chunk model.
 //!
-//! `Document::parse` is called inside `catch_unwind`: a typed `PngError` is
-//! the accepted outcome for malformed input, and a panic is a bug that
-//! libFuzzer records as a crash artifact. Every accepted stream is checked
-//! against the chunk-model invariants (contiguous spans, CRC flags, bounded
-//! views, and a byte-identical reserialization).
+//! `Png::decode` is called inside `catch_unwind`: a typed `Error` is the
+//! accepted outcome for malformed input, and a panic is a bug that libFuzzer
+//! records as a crash artifact. Every accepted stream is checked against the
+//! chunk-model invariants (contiguous spans, CRC agreement, header view, and
+//! a byte-identical reserialization).
 
 #[path = "../common.rs"]
 mod common;

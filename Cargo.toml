@@ -1,12 +1,12 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/png",
+    "crates/eikopixel-png",
 ]
 
 [workspace.package]
-version = "0.1.0"
 edition = "2021"
+rust-version = "1.73"
 authors = ["Ribose Inc. <open.source@ribose.com>"]
-license = "BSD-3-Clause"
+license = "BSD-2-Clause"
 repository = "https://github.com/eikopixel/eikopixel-png"

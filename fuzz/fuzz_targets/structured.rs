@@ -19,22 +19,31 @@
 //! - payload octets mutated inside otherwise valid framing;
 //! - a tail of unframed octets after the last chunk.
 //!
-//! The target parses inside `catch_unwind`. A typed `PngError` is an
-//! accepted outcome; a panic is a bug. A successful parse must also keep
-//! the chunk-model invariants: a byte-identical reserialization from the
-//! parsed chunk fields, contiguous chunk spans covering the input, CRC
-//! flags that match a fresh `crc32` computation, and views bounded by the
-//! input size.
+//! The target parses inside `catch_unwind`. A typed `Error` is an accepted
+//! outcome; a panic is a bug. A successful parse must also keep the
+//! chunk-model invariants: a byte-identical reserialization from the parsed
+//! chunk fields, contiguous chunk spans covering the input, CRC agreement
+//! with the model's `Chunk::crc`, and the header view matching the IHDR
+//! payload.
 
 #[path = "../common.rs"]
 mod common;
 
-use eikopixel_png::{crc32, SIGNATURE};
+use eikopixel_png::{Chunk, SIGNATURE};
 use libfuzzer_sys::{fuzz_crossover, fuzz_mutator, fuzz_target};
 use std::panic::catch_unwind;
 
 /// The largest payload one mutation grows a chunk to.
 const MAX_CHUNK_DATA: usize = 16 * 1024;
+
+/// CRC-32 over a chunk type and payload, through the model's `Chunk::crc`.
+fn crc32(kind: [u8; 4], data: &[u8]) -> u32 {
+    Chunk {
+        kind,
+        data: data.to_vec(),
+    }
+    .crc()
+}
 
 fuzz_target!(|data: &[u8]| {
     // Fail outside the catch so libFuzzer records the crashing input.
