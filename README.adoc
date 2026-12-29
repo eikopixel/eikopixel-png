@@ -40,6 +40,15 @@ The capture parity suite replays the captured Ruby ground-truth corpus under
 round-trips, the decoded pixels match the Ruby decoder, and the RGBA encoder
 reproduces the captured Ruby `PngEncoder` output byte for byte.
 
+The integration test in `tests/testsuite.rs` replays the shared
+https://github.com/eikopixel/eikopixel-png-testsuite[eikopixel-png-testsuite]
+corpus and its `expectations/manifest.json` when a checkout sits next to this
+repository (or is named by `$EIKOPIXEL_PNG_TESTSUITE`): every valid fixture
+decodes to the manifest's IHDR, chunk and frame facts and round-trips
+byte-stably, and every invalid fixture is refused (APNG container rules,
+which live above the chunk-tree grammar, are noted as outside the model).
+CI checks the testsuite out alongside this repository.
+
 == Links
 
 * crates.io: https://crates.io/crates/eikopixel-png
