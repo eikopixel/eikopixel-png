@@ -1,0 +1,20 @@
+[package]
+name = "eikopixel-png"
+version = "0.2.1"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Eikogram PNG chunk-tree model: strict decode, pixel surface, and byte-faithful serializer"
+
+[dependencies]
+# Stock zlib (vendored static build) — the deflate/inflate codec. Byte parity
+# with the Ruby ground truth (libpng + zlib) requires the reference zlib
+# implementation; every other part of PNG emission is implemented here.
+libz-sys = "1.1"
+# The raster super-model lives in its own repository (eikopixel/eikopixel)
+# and is consumed from crates.io.
+eikopixel = "0.1.1"
+
+[dev-dependencies]
+serde_json = "1"

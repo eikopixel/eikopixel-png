@@ -1,26 +1,48 @@
-# eikopixel-png
+= eikopixel-png
 
-`eikopixel-png` is the Rust native core for the PNG chunk model — the Rust
-backing of the png_conform gem in the eikogram program. It parses the
-PNG signature and every chunk into typed views, keeps the raw bytes so a
-parsed stream round-trips byte-for-byte, and rejects malformed structure
-with typed errors.
+`eikopixel-png` is the **PNG format model** for the
+https://github.com/eikopixel/eikopixel[Eikopixel raster super-model]: a strict
+chunk-tree decode, a pixel surface decode, and a serializer that reproduces
+libpng 1.6's default write path byte for byte.
 
-## What this crate does today
+== What the crate does
 
-- Validates the eight-octet PNG signature.
-- Reads every chunk (`length`, `type`, `data`, `crc`), verifying the
-  stored CRC-32 against the computed one and flagging mismatches without
-  refusing the stream.
-- Decodes the `IHDR` (width, height, bit depth, colour type, compression,
-  filter, interlace), concatenates `IDAT` payloads, and decodes `PLTE`
-  entries as RGB triples.
-- Round-trips parsed streams byte-identically.
+- Decodes the PNG signature and every chunk into the model (`Png`, `Chunk`,
+  `Ihdr`), verifying chunk framing, CRCs, IHDR validity and position, IEND
+  position, IDAT contiguity and PLTE rules with typed errors.
+- Emits the chunk tree back as bytes (recomputed CRCs), byte-identical to the
+  source stream for any strictly-decoded model.
+- Decodes the pixel surface (`surface`) through stock zlib (`libz-sys`) and
+  encodes RGBA-8 surfaces (`encode_rgba8`) matching the Ruby ground truth
+  (libpng + zlib) byte for byte.
+- Implements the `eikopixel` projection (`ToSurface` / `FromSurface`) in the
+  `eikopixel` module; this crate is format-scoped and contains no EMF or DIB
+  concepts.
 
-## What this crate does not do yet
+== Lineage
 
-- Inflating and validating the `IDAT` zlib stream.
-- The ancillary chunk views beyond `PLTE` (gAMA, cHRM, sRGB, iCCP, tEXt,
-  zTXt, iTXt, tIME, bKGD, sBIT, pHYs, hIST, sPLT, eXIf).
-- APNG animation chunks (acTL, fcTL, fdAT).
+This repository was converged on the rich 0.2.x lineage (issue #10): the
+earlier 0.1.0 chunk-model crate that lived here is retired, and the published
+`eikopixel-png` 0.2.x crate — previously carrying the EMF workspace — is the
+canonical crate here. The fuzz targets were carried over and adapted to the
+2.x model; the captured corpus under `fixtures/capture/` drives the capture
+parity suite.
 
+== Tests
+
+[source,sh]
+----
+cargo test --workspace
+----
+
+The capture parity suite replays the captured Ruby ground-truth corpus under
+`fixtures/capture/` (`expected.png` plus `meta.json`): the chunk tree
+round-trips, the decoded pixels match the Ruby decoder, and the RGBA encoder
+reproduces the captured Ruby `PngEncoder` output byte for byte.
+
+== Links
+
+* crates.io: https://crates.io/crates/eikopixel-png
+* the raster super-model: https://github.com/eikopixel/eikopixel
+* DIB format model: https://github.com/eikopixel/eikopixel-dib
+* License: BSD-2-Clause

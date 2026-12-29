@@ -4,12 +4,12 @@ The standalone `fuzz` crate is excluded from the library workspace. It needs
 nightly Rust and cargo-fuzz; normal workspace tests use stable Rust.
 
 The `parse` target is byte-level fuzzing of the whole stream: it calls
-`Document::parse` inside `catch_unwind`, accepts typed `PngError` outcomes, and
+`Png::decode` inside `catch_unwind`, accepts typed `Error` outcomes, and
 fails on panics so libFuzzer saves the input as an artifact. Every accepted
 stream is checked against the chunk-model invariants: contiguous chunk spans
-covering the input after the signature, CRC flags matching a fresh `crc32`
-computation, typed views bounded by the input size, and a byte-identical
-reserialization from the parsed chunk fields.
+covering the input after the signature, stored CRCs agreeing with the
+model's `Chunk::crc`, the header view matching the IHDR payload, and a
+byte-identical reserialization.
 
 The `structured` target mutates chunk streams, not bytes. Its custom mutator
 splits each input into framed chunks, swaps chunk types for the standard

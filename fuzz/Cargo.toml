@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-eikopixel-png = { path = "../crates/png" }
+eikopixel-png = { path = "../crates/eikopixel-png" }
 
 # Keep libFuzzer and nightly-only builds out of the library workspace.
 [workspace]
