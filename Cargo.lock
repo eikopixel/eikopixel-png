@@ -20,7 +20,7 @@ checksum = "b7166883fea258cdf3476ede0d6ebaa67107f12637b35e16e70abcbecda1c72c"
 
 [[package]]
 name = "eikopixel-png"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "eikopixel",
  "libz-sys",
